@@ -12,10 +12,10 @@ pins.clearDisplays(7)
 pins.oled_reset(pins.oled_pages.y64)
 pins.wattmeter_reset()
 pins.wattmeter_reset(pins.wattmeter_i2c_addr.x44)
-pins.oled_write_text(0, 0, 15, pins.pins_text("renewable Energy"))
-pins.oled_write_text(5, 0, 1, pins.pins_text("SO"))
-pins.oled_write_text(5, 8, 8, pins.pins_text("V"))
-pins.oled_write_text(5, 14, 15, pins.pins_text("mA"))
+pins.oled_write_text(0, 0, 15, pins.pins_text("Renewable Energy"))
+pins.oled_write_text(3, 0, 1, pins.pins_text("IN"))
+pins.oled_write_text(3, 8, 8, pins.pins_text("V"))
+pins.oled_write_text(3, 14, 15, pins.pins_text("mA"))
 pins.oled_write_text(7, 0, 1, pins.pins_text("H2"))
 pins.oled_write_text(7, 8, 8, pins.pins_text("V"))
 pins.oled_write_text(7, 14, 15, pins.pins_text("mA"))
@@ -29,10 +29,10 @@ let list = [
 basic.forever(function () {
     basic.pause(100)
     list[0] = pins.get_bus_voltage_V()
-    pins.oled_write_text(5, 3, 6, pins.toText(list[0], 2), pins.oled_align.right)
+    pins.oled_write_text(3, 3, 6, pins.toText(list[0], 2), pins.oled_align.right)
     basic.pause(100)
     list[1] = pins.get_current_mA()
-    pins.oled_write_text(5, 9, 12, list[1], pins.oled_align.right)
+    pins.oled_write_text(3, 9, 12, list[1], pins.oled_align.right)
     basic.pause(100)
     list[2] = pins.get_bus_voltage_V(pins.wattmeter_i2c_addr.x44)
     pins.oled_write_text(7, 3, 6, pins.toText(list[2], 2), pins.oled_align.right)
@@ -43,5 +43,17 @@ basic.forever(function () {
         pins.zeigeText(pins.toText(list[index], 2), 0, 4)
     } else {
         pins.zeigeText(pins.toText(list[index], 0), 0, 4)
+    }
+    if (list[0] > 0.2) {
+        pins.oled_write_text(1, 0, 15, pins.pins_text("IN 2V Solar/H2"))
+    } else {
+        pins.oled_write_text(1, 0, 15, pins.pins_text("IN 2V aus"))
+    }
+    if (list[3] > 5) {
+        pins.oled_write_text(5, 0, 15, pins.pins_text("Elektrolyse"))
+    } else if (list[3] < -5) {
+        pins.oled_write_text(5, 0, 15, pins.pins_text("Brennstoffzelle"))
+    } else {
+        pins.oled_write_text(5, 0, 15, pins.pins_text("H2 1V aus"))
     }
 })
